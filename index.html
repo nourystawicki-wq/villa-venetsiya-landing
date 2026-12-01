@@ -154,9 +154,12 @@ section{position:relative;padding:clamp(84px,11vw,140px) 0}
 .hero .bg{position:absolute;inset:0;z-index:0}
 .hero .bg img,.hero .bg video{width:100%;height:100%;object-fit:cover;object-position:26% 50%;display:block}
 .hero .bg .hero-fallback img{transform:scale(1.04);animation:kb 14s var(--ease) forwards}
+.hero .bg .hero-fallback,.hero .bg .hero-dn-poster,.hero .bg .hero-dn-night,.hero .bg video{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 .hero .bg .hero-fallback{z-index:0}
 .hero .bg .hero-dn-poster{z-index:1}
-.hero .bg video{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.hero .bg .hero-dn-night{z-index:1;opacity:0;transition:opacity .35s ease;pointer-events:none}
+.hero .bg .hero-dn-night.is-on{opacity:1}
+.hero .bg video{z-index:2;pointer-events:none;opacity:0;transition:opacity .35s ease}
 .hero .bg video.is-on{opacity:1}
 @keyframes kb{to{transform:scale(1)}}
 .hero .wrap{position:relative;z-index:1;display:flex;justify-content:flex-end}
@@ -386,7 +389,7 @@ footer .logo b{color:var(--ivory)}
   *,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .rv{opacity:1;transform:none}
   .hero h1 .w{opacity:1;transform:none}
-  .hero .bg video{display:none!important;opacity:0!important}
+  .hero .bg video,.hero .bg .hero-dn-night{display:none!important;opacity:0!important}
 }
 
 
@@ -633,7 +636,7 @@ footer .legal button:hover{color:var(--ivory)}
   (б) H1 — «Весь праздник — в одном доме». Кикер над H1, на месте прежней фразы «Самый большой гостевой дом в Барнауле!»: утверждённая формулировка «Самый гостеприимный огромный дом в крае» (вставлена дословно; владелец разрешил, несмотря на сходство со стоп-листом). Подзаголовок — «Одно место вместо пяти» и подтверждённые вместимости. Рейтинг 4,9 / 83 отзыва, адрес, опыт — раздел 3 ТЗ и подтверждение владельца.
   (в) Сознательно не написал: «на воде», «в пяти минутах от центра», «вилла на воде», «бассейн», «круглосуточно», 45 гостей, ночёвку «до ~50», телефон, «Затон».
   Источник: последняя инструкция владельца и тексты villa-venezia-teksty (главная).
-  Видео дня и ночи на первом экране (локально, ждёт утверждения владельца). При prefers-reduced-motion показывается постер.
+  Видео дня и ночи на первом экране: переход ~5 с в исходной скорости, минута ночи (статичный кадр), переход обратно ~5 с, минута дня, по кругу. При prefers-reduced-motion — только дневной постер.
 -->
 <section class="hero" aria-label="Главное">
   <div class="bg">
@@ -649,11 +652,23 @@ footer .legal button:hover{color:var(--ivory)}
       <source type="image/webp" srcset="images/hero-daynight-poster.webp">
       <img src="images/hero-daynight-poster.jpg" width="1280" height="720" alt="">
     </picture>
-    <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="images/hero-daynight-poster.jpg" width="1280" height="720" aria-hidden="true" tabindex="-1" disablepictureinpicture disableremoteplayback>
+    <picture class="hero-dn-night" aria-hidden="true">
+      <source media="(max-width:700px)" type="image/webp" srcset="images/hero-daynight-night-m.webp">
+      <source media="(max-width:700px)" type="image/jpeg" srcset="images/hero-daynight-night-m.jpg">
+      <source type="image/webp" srcset="images/hero-daynight-night.webp">
+      <img src="images/hero-daynight-night.jpg" width="1280" height="720" alt="">
+    </picture>
+    <video class="hero-video hero-video-d2n" muted playsinline preload="auto" poster="images/hero-daynight-poster.jpg" width="1280" height="720" aria-hidden="true" tabindex="-1" disablepictureinpicture disableremoteplayback>
       <source src="images/hero-daynight-720.webm" type="video/webm" media="(max-width:700px)">
       <source src="images/hero-daynight-720.mp4" type="video/mp4" media="(max-width:700px)">
       <source src="images/hero-daynight-1280.webm" type="video/webm">
       <source src="images/hero-daynight-1280.mp4" type="video/mp4">
+    </video>
+    <video class="hero-video hero-video-n2d" muted playsinline preload="auto" poster="images/hero-daynight-night.jpg" width="1280" height="720" aria-hidden="true" tabindex="-1" disablepictureinpicture disableremoteplayback>
+      <source src="images/hero-daynight-n2d-720.webm" type="video/webm" media="(max-width:700px)">
+      <source src="images/hero-daynight-n2d-720.mp4" type="video/mp4" media="(max-width:700px)">
+      <source src="images/hero-daynight-n2d-1280.webm" type="video/webm">
+      <source src="images/hero-daynight-n2d-1280.mp4" type="video/mp4">
     </video>
   </div>
   <div class="wrap">
@@ -1322,19 +1337,79 @@ footer .legal button:hover{color:var(--ivory)}
   var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
   var store={get:function(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 
-  var hv=$('.hero-video');
-  if(hv){
-    hv.muted=true; hv.defaultMuted=true; hv.playsInline=true;
+  var hvD=$('.hero-video-d2n'), hvN=$('.hero-video-n2d'), hvNight=$('.hero-dn-night');
+  if(hvD&&hvN){
+    var HOLD=60000, FIRST_DAY=1500, vids=[hvD,hvN], heroTimer=null, heroPhase='day', heroFailed=0;
+    vids.forEach(function(v){
+      v.muted=true; v.defaultMuted=true; v.playsInline=true; v.loop=false;
+      v.removeAttribute('autoplay'); v.removeAttribute('loop');
+    });
+    var heroFreeze=(/[#?&]hero=(day|night)(?:&|$)/.exec(location.search+location.hash)||[])[1];
     if(RM){
-      hv.removeAttribute('autoplay');
-      try{hv.pause()}catch(e){}
+      vids.forEach(function(v){try{v.pause()}catch(e){}});
+    } else if(heroFreeze==='night'){
+      hvNight&&hvNight.classList.add('is-on');
+    } else if(heroFreeze==='day'){
+      /* keep day poster, do not start the loop (preview) */
     } else {
-      function heroVidOn(){hv.classList.add('is-on')}
-      hv.addEventListener('playing',heroVidOn);
-      hv.addEventListener('loadeddata',function(){if(!hv.paused)heroVidOn()});
-      var heroPlay=hv.play();
-      if(heroPlay&&heroPlay.catch)heroPlay.catch(function(){});
-      hv.addEventListener('error',function(){hv.classList.remove('is-on');hv.style.display='none'});
+      function heroShow(el){if(el)el.classList.add('is-on')}
+      function heroHide(el){if(el)el.classList.remove('is-on')}
+      function heroHideVids(){heroHide(hvD);heroHide(hvN)}
+      function heroClear(){if(heroTimer){clearTimeout(heroTimer);heroTimer=null}}
+      function heroFail(){
+        heroFailed++;
+        if(heroFailed>=2){
+          heroClear();
+          heroHideVids();
+          heroHide(hvNight);
+          vids.forEach(function(v){v.style.display='none'});
+        }
+      }
+      vids.forEach(function(v){v.addEventListener('error',heroFail)});
+      function heroPlay(v, done){
+        heroHideVids();
+        heroShow(v);
+        try{v.currentTime=0}catch(e){}
+        var finished=false;
+        function end(){if(finished)return;finished=true;v.removeEventListener('ended',end);done()}
+        v.addEventListener('ended',end);
+        var p=v.play();
+        if(p&&p.catch)p.catch(function(){heroHide(v);end()});
+      }
+      function startD2N(){
+        heroPhase='d2n';
+        heroHide(hvNight);
+        heroPlay(hvD,function(){
+          heroHideVids();
+          heroShow(hvNight);
+          heroPhase='night';
+          heroTimer=setTimeout(startN2D,HOLD);
+        });
+      }
+      function startN2D(){
+        heroPhase='n2d';
+        heroPlay(hvN,function(){
+          heroHideVids();
+          heroHide(hvNight);
+          heroPhase='day';
+          heroTimer=setTimeout(startD2N,HOLD);
+        });
+      }
+      heroTimer=setTimeout(startD2N,FIRST_DAY);
+      document.addEventListener('visibilitychange',function(){
+        if(document.hidden){
+          heroClear();
+          vids.forEach(function(v){try{v.pause()}catch(e){}});
+        } else if(heroPhase==='d2n'&&hvD.paused&&hvD.currentTime>0&&!hvD.ended){
+          var p=hvD.play(); if(p&&p.catch)p.catch(function(){});
+        } else if(heroPhase==='n2d'&&hvN.paused&&hvN.currentTime>0&&!hvN.ended){
+          var p=hvN.play(); if(p&&p.catch)p.catch(function(){});
+        } else if(heroPhase==='night'){
+          heroTimer=setTimeout(startN2D,HOLD);
+        } else if(heroPhase==='day'){
+          heroTimer=setTimeout(startD2N,HOLD);
+        }
+      });
     }
   }
 
