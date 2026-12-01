@@ -151,10 +151,15 @@ section{position:relative;padding:clamp(84px,11vw,140px) 0}
 
 /* hero */
 .hero{position:relative;min-height:100svh;display:flex;align-items:flex-start;justify-content:flex-end;padding:110px 8px 48px;overflow:hidden}
-.hero .bg{position:absolute;inset:0}
-.hero .bg img{width:100%;height:100%;object-fit:cover;object-position:26% 50%;transform:scale(1.04);animation:kb 14s var(--ease) forwards}
+.hero .bg{position:absolute;inset:0;z-index:0}
+.hero .bg img,.hero .bg video{width:100%;height:100%;object-fit:cover;object-position:26% 50%;display:block}
+.hero .bg .hero-fallback img{transform:scale(1.04);animation:kb 14s var(--ease) forwards}
+.hero .bg .hero-fallback{z-index:0}
+.hero .bg .hero-dn-poster{z-index:1}
+.hero .bg video{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.hero .bg video.is-on{opacity:1}
 @keyframes kb{to{transform:scale(1)}}
-.hero .wrap{position:relative;display:flex;justify-content:flex-end}
+.hero .wrap{position:relative;z-index:1;display:flex;justify-content:flex-end}
 .hero-copy{position:relative;max-width:min(480px,34vw);padding:8px 0 8px 16px;color:var(--ivory)}
 .hero-copy:before{content:"";position:absolute;inset:-32px -40px -44px -56px;background:radial-gradient(ellipse at 78% 42%,rgba(8,12,16,.82) 0%,rgba(8,12,16,.62) 38%,rgba(8,12,16,.28) 62%,rgba(8,12,16,0) 80%);pointer-events:none;z-index:-1}
 .hero .eyebrow{margin-bottom:16px;color:var(--gold2);white-space:nowrap}
@@ -381,6 +386,7 @@ footer .logo b{color:var(--ivory)}
   *,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .rv{opacity:1;transform:none}
   .hero h1 .w{opacity:1;transform:none}
+  .hero .bg video{display:none!important;opacity:0!important}
 }
 
 
@@ -476,7 +482,7 @@ footer .logo b{color:var(--ivory)}
 #top .logo span,#top.solid .logo span{color:#8a5a16;text-shadow:none}
 .hero{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:0;padding:72px 0 0;overflow:hidden}
 .hero .bg{position:relative;inset:auto;height:66svh;width:100%;flex:0 0 66svh;overflow:hidden}
-.hero .bg img{object-position:50% 46%;transform:none;animation:none}
+.hero .bg img,.hero .bg video{object-position:50% 46%;transform:none;animation:none}
 .hero .wrap{position:static;display:block;width:100%;max-width:none;margin:0;justify-content:flex-start}
 .hero-copy{max-width:none;padding:24px 20px 28px;color:var(--tx);background:var(--paper)}
 .hero-copy:before{content:none}
@@ -567,6 +573,20 @@ footer .legal button:hover{color:var(--ivory)}
 .final .pd-note{margin-inline:auto}
 .hero-dock .pd-note{grid-column:1/-1;margin-top:6px;max-width:30em;font-size:11.5px}
 @media (max-width:700px){.hero .pd-note{color:var(--txm);text-shadow:none;max-width:none}.ck{padding:14px 16px;font-size:13px;border-radius:16px}.ck .ck-b{margin-top:10px;gap:8px}.ck .btn{min-height:42px;font-size:14px;padding:0 12px}}
+
+/* lightbox for map-card */
+.lb{position:fixed;inset:0;z-index:9999;background:rgba(8,16,14,.94);display:none;flex-direction:column}
+.lb.open{display:flex}
+.lb-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;color:#efe6d4;font:500 14px/1.3 var(--sans)}
+.lb-bar button,.lb-bar a{background:none;border:1px solid rgba(239,230,212,.35);color:#efe6d4;border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer;text-decoration:none}
+.lb-body{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;touch-action:pan-x pan-y pinch-zoom}
+.lb-body img{max-width:100%;height:auto;margin:auto;display:block;cursor:pointer}
+.lb-body.zoom{display:block}
+.lb-body.zoom img{max-width:none;width:200%;cursor:zoom-out}
+@media (min-width:900px){.lb-body img{max-height:calc(100vh - 70px);max-width:none;width:auto}.lb-body.zoom img{max-height:none;width:auto;height:240vh}}
+.lb-hint{font-size:12.5px;opacity:.7}
+#lb-route{background:var(--gold,#c9a45c);border-color:transparent;color:#0f1d1a;font-weight:600}
+@media (max-width:600px){.lb-bar{flex-wrap:wrap}.lb-hint{order:2;width:100%}}
 </style>
 <!--
   Аналитика: Яндекс.Метрика подключается ТОЛЬКО после согласия посетителя в cookie-баннере (кнопка «Принять»).
@@ -613,10 +633,29 @@ footer .legal button:hover{color:var(--ivory)}
   (б) H1 — «Весь праздник — в одном доме». Кикер над H1, на месте прежней фразы «Самый большой гостевой дом в Барнауле!»: утверждённая формулировка «Самый гостеприимный огромный дом в крае» (вставлена дословно; владелец разрешил, несмотря на сходство со стоп-листом). Подзаголовок — «Одно место вместо пяти» и подтверждённые вместимости. Рейтинг 4,9 / 83 отзыва, адрес, опыт — раздел 3 ТЗ и подтверждение владельца.
   (в) Сознательно не написал: «на воде», «в пяти минутах от центра», «вилла на воде», «бассейн», «круглосуточно», 45 гостей, ночёвку «до ~50», телефон, «Затон».
   Источник: последняя инструкция владельца и тексты villa-venezia-teksty (главная).
-  Видео-ролик для замены фото: [НУЖНО ОТ ВЛАДЕЛЬЦА: видео-ролик для первого экрана, если нужен]
+  Видео дня и ночи на первом экране (локально, ждёт утверждения владельца). При prefers-reduced-motion показывается постер.
 -->
 <section class="hero" aria-label="Главное">
-  <div class="bg"><picture><source media="(max-width:700px)" type="image/webp" srcset="images/hero-m-576.webp 576w, images/hero-m-1080.webp 1080w, images/hero-m.webp 1440w" sizes="100vw"><source media="(max-width:700px)" type="image/jpeg" srcset="images/hero-m.jpg 1080w" sizes="100vw"><source type="image/webp" srcset="images/hero-800.webp 800w, images/hero-1440.webp 1280w" sizes="100vw"><img src="images/hero.jpg" width="1280" height="720" alt="Дом «Вилла Венеция» и сад: фасад, газон и белые стулья для регистрации" fetchpriority="high"></picture></div>
+  <div class="bg">
+    <picture class="hero-fallback">
+      <source media="(max-width:700px)" type="image/webp" srcset="images/hero-m-576.webp 576w, images/hero-m-1080.webp 1080w, images/hero-m.webp 1440w" sizes="100vw">
+      <source media="(max-width:700px)" type="image/jpeg" srcset="images/hero-m.jpg 1080w" sizes="100vw">
+      <source type="image/webp" srcset="images/hero-800.webp 800w, images/hero-1440.webp 1280w" sizes="100vw">
+      <img src="images/hero.jpg" width="1280" height="720" alt="Дом «Вилла Венеция» и сад: фасад, газон и белые стулья для регистрации" fetchpriority="high">
+    </picture>
+    <picture class="hero-dn-poster" aria-hidden="true">
+      <source media="(max-width:700px)" type="image/webp" srcset="images/hero-daynight-poster-m.webp">
+      <source media="(max-width:700px)" type="image/jpeg" srcset="images/hero-daynight-poster-m.jpg">
+      <source type="image/webp" srcset="images/hero-daynight-poster.webp">
+      <img src="images/hero-daynight-poster.jpg" width="1280" height="720" alt="">
+    </picture>
+    <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="images/hero-daynight-poster.jpg" width="1280" height="720" aria-hidden="true" tabindex="-1" disablepictureinpicture disableremoteplayback>
+      <source src="images/hero-daynight-720.webm" type="video/webm" media="(max-width:700px)">
+      <source src="images/hero-daynight-720.mp4" type="video/mp4" media="(max-width:700px)">
+      <source src="images/hero-daynight-1280.webm" type="video/webm">
+      <source src="images/hero-daynight-1280.mp4" type="video/mp4">
+    </video>
+  </div>
   <div class="wrap">
     <div class="hero-copy">
     <div class="hero-over">
@@ -680,7 +719,7 @@ footer .legal button:hover{color:var(--ivory)}
     <div class="eyebrow rv">КУХНЯ ВИЛЛЫ</div>
     <h2 class="h2 rv d1" style="margin-top:22px">За штурвалом кухни — <em>наша команда.</em></h2>
     <p class="lead-approved rv d2" style="margin-top:26px">Для вашего важного события банкет приготовят постоянные повара Виллы Венеция. Они создают меню, знают свою кухню и весь ход большого праздника.</p>
-    <div class="shot-row rv d2"><figure><picture><source type="image/webp" srcset="images/kitchen-chef-800.webp 800w, images/kitchen-chef-1500.webp 1500w" sizes="(max-width:700px) 50vw, 30vw"><img src="images/kitchen-chef.jpg" width="1500" height="1083" alt="Команда кухни «Виллы Венеция» у банкетного стола" loading="lazy"></picture><figcaption>Наша команда кухни</figcaption></figure><figure><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener" title="Открыть в 2ГИС"><picture><source type="image/webp" srcset="images/kitchen-buffet-2022-800.webp 800w, images/kitchen-buffet-2022-1024.webp 1024w" sizes="(max-width:700px) 50vw, 30vw"><img src="images/kitchen-buffet-2022.jpg" width="1024" height="956" alt="Банкетный стол с закусками и горячим в зале" loading="lazy"></picture></a><figcaption>Банкетный стол · фото владельца в 2ГИС, август 2022</figcaption></figure><figure><picture><source type="image/webp" srcset="images/sign-wall-800.webp 800w, images/sign-wall-1333.webp 1333w" sizes="(max-width:700px) 50vw, 30vw"><img src="images/sign-wall.jpg" width="1333" height="1600" alt="Кованая вывеска «Вилла Венеция» на стене дома" loading="lazy"></picture><figcaption>Вывеска в доме</figcaption></figure></div>
+    <div class="shot-row rv d2"><figure><picture><source type="image/webp" srcset="images/kitchen-chef-800.webp 800w, images/kitchen-chef-1500.webp 1500w" sizes="(max-width:700px) 50vw, 30vw"><img src="images/kitchen-chef.jpg" width="1500" height="1083" alt="Команда кухни «Виллы Венеция» у банкетного стола" loading="lazy"></picture><figcaption>Наша команда кухни</figcaption></figure><figure><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener" title="Отзывы в 2ГИС"><picture><source type="image/webp" srcset="images/kitchen-buffet-2022-800.webp 800w, images/kitchen-buffet-2022-1024.webp 1024w" sizes="(max-width:700px) 50vw, 30vw"><img src="images/kitchen-buffet-2022.jpg" width="1024" height="956" alt="Банкетный стол с закусками и горячим в зале" loading="lazy"></picture></a><figcaption>Банкетный стол · фото владельца в 2ГИС, август 2022</figcaption></figure><figure><picture><source type="image/webp" srcset="images/sign-wall-800.webp 800w, images/sign-wall-1333.webp 1333w" sizes="(max-width:700px) 50vw, 30vw"><img src="images/sign-wall.jpg" width="1333" height="1600" alt="Кованая вывеска «Вилла Венеция» на стене дома" loading="lazy"></picture><figcaption>Вывеска в доме</figcaption></figure></div>
     <div class="more rv">
       <p>Утка шеф-копчения. Духовая буженина. Ростбиф.</p>
       <p style="margin-top:12px">И другие вкусности от шефа.</p>
@@ -733,7 +772,7 @@ footer .legal button:hover{color:var(--ivory)}
         <p class="who"><b>Людмила</b>5★ · 14 августа 2026</p>
         <p>Играли свадьбу в Вилла Венеция! <br>
         Отличное место, вкуснейшая кухня, команда супер!!! Все гости остались довольны! Сравнивали с недавней свадьбой в ресторане Барнаула, в Виннеции в миллион раз лучше) Молодожены в восторге) Поставили задачу команде и она была выполнена на 110%. Спасибо огромное Станиславу, за такое клёвое место и незабываемые эмоции)</p>
-        <div class="qphotos"><figure><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener" title="Открыть в 2ГИС"><picture><source type="image/webp" srcset="images/rev-ludmila-n-800.webp 800w, images/rev-ludmila-n-960.webp 960w" sizes="(max-width:700px) 45vw, 200px"><img src="images/rev-ludmila-n.jpg" width="960" height="1280" alt="Накрытые столы в банкетном зале «Виллы Венеция»" loading="lazy"></picture></a><figcaption>Банкет на Вилле · фото владельца в 2ГИС, май 2024 (не из этого отзыва)</figcaption></figure></div>
+        <div class="qphotos"><figure><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews/review/268570448" target="_blank" rel="noopener" title="Открыть отзыв в 2ГИС"><picture><source type="image/webp" srcset="images/rev-ludmila-n-800.webp 800w, images/rev-ludmila-n-960.webp 960w" sizes="(max-width:700px) 45vw, 200px"><img src="images/rev-ludmila-n.jpg" width="960" height="1280" alt="Накрытые столы в банкетном зале «Виллы Венеция»" loading="lazy"></picture></a><figcaption>Банкет на Вилле · фото владельца в 2ГИС, май 2024 (не из этого отзыва)</figcaption></figure></div>
         <cite style="color:var(--gold);font-style:normal;font:500 13.5px/1.3 var(--sans);display:block;margin-top:12px"><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews/review/268570448" target="_blank" rel="noopener" style="color:inherit">Отзыв в 2ГИС · 14 августа 2026 ↗</a></cite>
       </div>
       <div class="q rv d1" style="border:1px solid rgba(212,163,90,.35);border-radius:14px;margin-bottom:14px;padding:22px">
@@ -746,7 +785,7 @@ footer .legal button:hover{color:var(--ivory)}
         ▫️Кухня и сервис. Здесь всё на высшем уровне. Повара — настоящие мастера своего дела. Все блюда были очень вкусными! А официанты - оперативны и внимательны к мелочам. <br>
         ▫️Развлечения. На территории есть всё для идеального отдыха: отличная баня, беседки, качели и чан. Это был отдельный вид удовольствия! </p>
         <p>«Венеция»— это место с потрясающей атмосферой и душой. Если вы ищете не просто площадку, а настоящий дом для своего праздника, где к вам отнесутся с искренним гостеприимством, — вам точно сюда!</p>
-        <div class="qphotos"><figure><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener" title="Открыть в 2ГИС"><picture><source type="image/webp" srcset="images/rev-alena-n-800.webp 800w, images/rev-alena-n-960.webp 960w" sizes="(max-width:700px) 45vw, 200px"><img src="images/rev-alena-n.jpg" width="960" height="1280" alt="Оформленный праздничный стол на территории" loading="lazy"></picture></a><figcaption>Оформление стола · фото владельца в 2ГИС, май 2024 (не из этого отзыва)</figcaption></figure></div>
+        <div class="qphotos"><figure><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews/review/253878788" target="_blank" rel="noopener" title="Открыть отзыв в 2ГИС"><picture><source type="image/webp" srcset="images/rev-alena-n-800.webp 800w, images/rev-alena-n-960.webp 960w" sizes="(max-width:700px) 45vw, 200px"><img src="images/rev-alena-n.jpg" width="960" height="1280" alt="Оформленный праздничный стол на территории" loading="lazy"></picture></a><figcaption>Оформление стола · фото владельца в 2ГИС, май 2024 (не из этого отзыва)</figcaption></figure></div>
         <cite style="color:var(--gold);font-style:normal;font:500 13.5px/1.3 var(--sans);display:block;margin-top:12px"><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews/review/253878788" target="_blank" rel="noopener" style="color:inherit">Отзыв в 2ГИС · 28 июня 2026 ↗</a></cite>
       </div>
       <div class="q rv" style="border:1px solid rgba(212,163,90,.35);border-radius:14px;margin-bottom:14px;padding:22px">
@@ -766,7 +805,7 @@ footer .legal button:hover{color:var(--ivory)}
         1. Само место - потрясающее, большой коттедж, уютный банкетный зал, хорошие номера. Мы искали место, где можно было по максимуму разместить на ночь гостей, так как было много приезжих - всем хватило спальных мест. Хозяин Стас веселый активный человек, всегда был на связи и помогал с вопросами. Администратор вообще прекрасная женщина, ненавязчивая (как прочитала в отзыве ниже), всегда была рядом, но ни за кем не «следила»<br>
         2. Кухня - это вообще отдельная история, все очень вкусно приготовлено, разнообразные блюда, красиво сервировано. Как и говорил Стас - губернаторский уровень🫶🏻</p>
         <p>Нам все очень понравилось, мы просто в восторге. Родители вообще не ожидали такого сервиса и уюта, так как мы планировали больше душевную вечеринку, нежели традиционную свадьбу и вилла Венеция нам помогла организовать именно то что нужно, спасибо🙌🏻🌺</p>
-        <div class="qphotos"><figure><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener" title="Открыть в 2ГИС"><picture><source type="image/webp" srcset="images/rev-anastasia-n-800.webp 800w, images/rev-anastasia-n-960.webp 960w" sizes="(max-width:700px) 45vw, 200px"><img src="images/rev-anastasia-n.jpg" width="960" height="1280" alt="Банкетный зал «Виллы Венеция»" loading="lazy"></picture></a><figcaption>Банкетный зал · фото владельца в 2ГИС, май 2024 (не из этого отзыва)</figcaption></figure></div>
+        <div class="qphotos"><figure><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews/review/190791747" target="_blank" rel="noopener" title="Открыть отзыв в 2ГИС"><picture><source type="image/webp" srcset="images/rev-anastasia-n-800.webp 800w, images/rev-anastasia-n-960.webp 960w" sizes="(max-width:700px) 45vw, 200px"><img src="images/rev-anastasia-n.jpg" width="960" height="1280" alt="Банкетный зал «Виллы Венеция»" loading="lazy"></picture></a><figcaption>Банкетный зал · фото владельца в 2ГИС, май 2024 (не из этого отзыва)</figcaption></figure></div>
         <cite style="color:var(--gold);font-style:normal;font:500 13.5px/1.3 var(--sans);display:block;margin-top:12px"><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews/review/190791747" target="_blank" rel="noopener" style="color:inherit">Отзыв в 2ГИС · 5 октября 2025 ↗</a></cite>
       </div>
 <div class="q rv d1" style="border:1px solid rgba(212,163,90,.35);border-radius:14px;margin-bottom:14px;padding:22px">
@@ -787,7 +826,7 @@ footer .legal button:hover{color:var(--ivory)}
         <p>Огромное спасибо Ирине за чёткую организацию и душевное отношение, а Станиславу — за гостеприимство и тёплый приём. Всё было на высшем уровне: вкуснейшая еда, комфортное размещение, а на второй день — божественная баня с чаном! 🔥</p>
         <p>Отдельное спасибо за то, что всё в одном комплексе и цена — просто отличная за такие условия! Однозначно 5 из 5. </p>
         <p>Желаем процветания, новых ярких событий, добрых гостей и побольше счастливых улыбок. 🤍</p>
-        <div class="qphotos"><figure><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener" title="Открыть в 2ГИС"><picture><source type="image/webp" srcset="images/rev-elizabeth-n-800.webp 800w, images/rev-elizabeth-n-960.webp 960w" sizes="(max-width:700px) 45vw, 200px"><img src="images/rev-elizabeth-n.jpg" width="960" height="1280" alt="Фуршет на территории «Виллы Венеция»" loading="lazy"></picture></a><figcaption>Фуршет на территории · фото владельца в 2ГИС, май 2024 (не из этого отзыва)</figcaption></figure></div>
+        <div class="qphotos"><figure><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews/review/262404533" target="_blank" rel="noopener" title="Открыть отзыв в 2ГИС"><picture><source type="image/webp" srcset="images/rev-elizabeth-n-800.webp 800w, images/rev-elizabeth-n-960.webp 960w" sizes="(max-width:700px) 45vw, 200px"><img src="images/rev-elizabeth-n.jpg" width="960" height="1280" alt="Фуршет на территории «Виллы Венеция»" loading="lazy"></picture></a><figcaption>Фуршет на территории · фото владельца в 2ГИС, май 2024 (не из этого отзыва)</figcaption></figure></div>
         <cite style="color:var(--gold);font-style:normal;font:500 13.5px/1.3 var(--sans);display:block;margin-top:12px"><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews/review/262404533" target="_blank" rel="noopener" style="color:inherit">Отзыв в 2ГИС · 29 июля 2026 ↗</a></cite>
       </div>
     </div>
@@ -802,7 +841,7 @@ footer .legal button:hover{color:var(--ivory)}
   <div class="wrap">
     <h2 class="h2 rv d1">ВТОРОЙ ДЕНЬ И МАНГАЛ</h2>
     <figure class="rv d2" style="margin:28px 0 0;max-width:640px;border-radius:14px;overflow:hidden">
-      <a href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener" title="Открыть в 2ГИС"><picture><source type="image/webp" srcset="images/second-day-gazebo-800.webp 800w, images/second-day-gazebo-900.webp 900w" sizes="(max-width:700px) 100vw, 640px"><img src="images/second-day-gazebo.jpg" width="900" height="1200" alt="Беседка и стол у пруда на территории «Виллы Венеция», вид сверху" loading="lazy"></picture></a><figcaption style="font:500 12.5px/1.35 var(--sans);opacity:.8;padding:8px 2px 0">Беседка у пруда · фото гостя в 2ГИС</figcaption>
+      <a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener" title="Отзывы в 2ГИС"><picture><source type="image/webp" srcset="images/second-day-gazebo-800.webp 800w, images/second-day-gazebo-900.webp 900w" sizes="(max-width:700px) 100vw, 640px"><img src="images/second-day-gazebo.jpg" width="900" height="1200" alt="Беседка и стол у пруда на территории «Виллы Венеция», вид сверху" loading="lazy"></picture></a><figcaption style="padding:10px 2px 0"><span style="display:block;font:500 12px/1.35 var(--sans);opacity:.7;letter-spacing:.02em">Фото гостя в 2ГИС, 2018 год</span><span style="display:block;font:400 18px/1.35 var(--serif);margin-top:5px">Так девственно и нетронуто всё выглядело в 2018 году, когда сюда впервые пришла наша команда. Шаг за шагом заботливые руки превратили этот берег в Виллу Венецию, и это было только начало</span></figcaption>
     </figure>
     <p class="lead-approved rv d2" style="margin-top:26px;max-width:52rem">После банкета мы сохраним нетронутые закуски в гостевом холодильнике. На второй день Большая кухня — для разогрева и сервировки, а мангальная зона полностью в вашем распоряжении — здесь можно готовить самостоятельно.</p>
   </div>
@@ -904,7 +943,7 @@ footer .legal button:hover{color:var(--ivory)}
       <aside class="result rv d1" aria-label="Ваш праздник">
         <div class="ph">
           <picture><source type="image/webp" srcset="images/build-ceremony-800.webp 800w, images/build-ceremony-960.webp 960w" sizes="(max-width:980px) 100vw, 40vw"><img src="images/build-ceremony.jpg" width="960" height="1280" alt="Молодожёны у цветочной арки на выездной регистрации" loading="lazy" id="rimg"></picture>
-          <span id="rcap">Выездная регистрация · <a href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener" style="color:inherit">фото владельца в 2ГИС</a></span>
+          <span id="rcap">Выездная регистрация · <a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener" style="color:inherit">фото владельца в 2ГИС</a></span>
         </div>
         <div class="bd">
           <div class="eyebrow" style="color:#9a6a26">Ваш праздник</div>
@@ -929,7 +968,7 @@ footer .legal button:hover{color:var(--ivory)}
 <section class="paper place" id="place">
   <div class="wrap grid">
     <figure class="pic rv" style="margin:0">
-      <a href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener" title="Открыть в 2ГИС"><picture><source type="image/webp" srcset="images/place-ceremony-800.webp 800w, images/place-ceremony-960.webp 960w" sizes="(max-width:900px) 100vw, 50vw"><img src="images/place-ceremony.jpg" width="960" height="1280" alt="Выездная регистрация у пруда: цветочная арка и гости на газоне" loading="lazy"></picture></a>
+      <a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener" title="Отзывы в 2ГИС"><picture><source type="image/webp" srcset="images/place-ceremony-800.webp 800w, images/place-ceremony-960.webp 960w" sizes="(max-width:900px) 100vw, 50vw"><img src="images/place-ceremony.jpg" width="960" height="1280" alt="Выездная регистрация у пруда: цветочная арка и гости на газоне" loading="lazy"></picture></a>
       <figcaption>Регистрация у пруда · фото владельца в 2ГИС, май 2024</figcaption>
     </figure>
     <div>
@@ -973,7 +1012,7 @@ footer .legal button:hover{color:var(--ivory)}
             <div class="k">I · День</div>
             <h3>Заезд и регистрация</h3>
             <p>С 13:00 дом ваш. Зона регистрации с пирсом и аркой; газон у нас под церемонию, не под игры. Стулья для регистрации — 100&nbsp;₽ за штуку, каркас арки бесплатно.</p>
-          <a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div>
+          <a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div>
         </article>
         <article class="panel-d">
           <picture><source type="image/webp" srcset="images/tl-heart-arch-800.webp 800w, images/tl-heart-arch-1440.webp 1440w" sizes="100vw"><img src="images/tl-heart-arch.jpg" width="1440" height="959" alt="Молодожёны у арки-сердца с фонтанами искр вечером" loading="lazy"></picture>
@@ -981,7 +1020,7 @@ footer .legal button:hover{color:var(--ivory)}
             <div class="k">II · Вечер</div>
             <h3>Застолье в зале до&nbsp;40</h3>
             <p>Банкетный зал — для стола и танцев. После 22:00 музыка только внутри, окна и двери закрыты: на улице тишина с 22:00 до 08:00.</p>
-          <a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div>
+          <a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div>
         </article>
         <article class="panel-d">
           <picture><source type="image/webp" srcset="images/room-warm-800.webp 800w, images/room-warm-833.webp 833w" sizes="100vw"><img src="images/room-warm.jpg" width="833" height="1600" alt="Тёплая комната для гостей с кроватью и диваном" loading="lazy"></picture>
@@ -997,7 +1036,7 @@ footer .legal button:hover{color:var(--ivory)}
             <div class="k">IV · Баня и чан</div>
             <h3>Если захотите пар</h3>
             <p>Баня и чан — вместе 3&nbsp;500&nbsp;₽ в час, минимум 4 часа. Это платный доп, в базовую аренду дома не входит. Мастер пара — отдельно.</p>
-          <a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div>
+          <a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div>
         </article>
         <article class="panel-d">
           <picture><source type="image/webp" srcset="images/tl-flower-dress-800.webp 800w, images/tl-flower-dress-1280.webp 1280w" sizes="100vw"><img src="images/tl-flower-dress.jpg" width="1280" height="1280" alt="Гости на лужайке, девушка в платье с цветами" loading="lazy"></picture>
@@ -1006,7 +1045,7 @@ footer .legal button:hover{color:var(--ivory)}
             <h3>Останься — завтра будет ещё теплее</h3>
             <p>Выезд до 11:00 — есть время спокойно позавтракать. После банкета мы сохраним нетронутые закуски в гостевом холодильнике. На второй день Большая кухня — для разогрева и сервировки, а мангальная зона полностью в вашем распоряжении — здесь можно готовить самостоятельно.</p>
             <p class="who" style="margin-top:18px"><b>Elizabeth Bolotova</b>5★ · свадьба на 2 дня, вкуснейшая еда, баня с чаном на второй день. Полный текст — в <a href="#rev">отзывах о кухне</a>, дословно из 2ГИС.</p>
-          <a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div>
+          <a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div>
         </article>
       </div>
       <div class="dprog" id="dprog" aria-hidden="true">
@@ -1025,7 +1064,7 @@ footer .legal button:hover{color:var(--ivory)}
 <section class="spa" id="spa">
   <div class="wrap grid">
     <div class="spa-l">
-      <figure class="mosaic one rv"><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener" title="Открыть в 2ГИС"><picture><source type="image/webp" srcset="images/spa-chan-800.webp 800w, images/spa-chan-1024.webp 1024w" sizes="(max-width:900px) 100vw, 45vw"><img src="images/spa-chan.jpg" width="1024" height="743" alt="Чан на территории «Виллы Венеция»: гости в чане, хозяйка помешивает воду" loading="lazy"></picture></a><figcaption>Чан · фото владельца в 2ГИС</figcaption></figure>
+      <figure class="mosaic one rv"><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener" title="Отзывы в 2ГИС"><picture><source type="image/webp" srcset="images/spa-chan-800.webp 800w, images/spa-chan-1024.webp 1024w" sizes="(max-width:900px) 100vw, 45vw"><img src="images/spa-chan.jpg" width="1024" height="743" alt="Чан на территории «Виллы Венеция»: гости в чане, хозяйка помешивает воду" loading="lazy"></picture></a><figcaption>Чан · фото владельца в 2ГИС</figcaption></figure>
       <h3 class="rv" style="font-family:var(--serif);font-size:1.45rem;margin:26px 0 12px">Каждый год мы делаем что-то новое</h3>
       <p class="lead rv d1">В этом году баню полностью переделали вместе с пар-мастером Алексеем Ромашкевичем. Теперь у нас новая парная, тёплый пол, новый котёл и обновлённый чан. Рядом появилась новая мангальная зона.</p>
     </div>
@@ -1061,11 +1100,11 @@ footer .legal button:hover{color:var(--ivory)}
       <p class="lead rv d2" style="max-width:420px">Свадьба, юбилей, корпоратив, день рождения, отдых с друзьями. Выпускные — только с ответственным взрослым.</p>
     </div>
     <div class="rowx">
-      <article class="oc rv"><picture><source type="image/webp" srcset="images/occ-wedding-768.webp 768w" sizes="330px"><img style="object-position:center 80%" src="images/occ-wedding.jpg" width="768" height="1024" alt="Свадебный стол с розовым оформлением в зале" loading="lazy"></picture><div class="tx"><h3>Свадьба</h3><p class="fact">Зона регистрации с пирсом и аркой, зал до 40, ночёвка в доме, второй день без лишних заморочек.</p><a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div></article>
-      <article class="oc rv d1"><picture><source type="image/webp" srcset="images/occ-jubilee-800.webp 800w, images/occ-jubilee-1440.webp 1440w" sizes="330px"><img src="images/occ-jubilee.jpg" width="1440" height="959" alt="Гости поднимают бокалы в шатре" loading="lazy"></picture><div class="tx"><h3>Юбилей</h3><p class="fact">Зал, дом и территория в одном месте. Банкетное меню — от 3&nbsp;800&nbsp;₽ с человека.</p><a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div></article>
-      <article class="oc rv d2"><picture><source type="image/webp" srcset="images/occ-corporate-800.webp 800w, images/occ-corporate-1440.webp 1440w" sizes="330px"><img src="images/occ-corporate.jpg" width="1440" height="959" alt="Ведущий с микрофоном и гости за столами в шатре" loading="lazy"></picture><div class="tx"><h3>Корпоратив</h3><p class="fact">Беседка до 20, банкетный зал до 40, шатёр до 80 — на любую компанию. Парковка до 30 машин.</p><a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div></article>
-      <article class="oc rv d3"><picture><source type="image/webp" srcset="images/occ-graduation-787.webp 787w" sizes="330px"><img src="images/occ-graduation.jpg" width="787" height="1024" alt="Гости у фотозоны на газоне" loading="lazy"></picture><div class="tx"><h3>Выпускной</h3><p class="fact">Только с ответственным взрослым.</p><a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div></article>
-      <article class="oc rv"><picture><source type="image/webp" srcset="images/occ-friends-800.webp 800w, images/occ-friends-1003.webp 1003w" sizes="330px"><img src="images/occ-friends.jpg" width="1003" height="1024" alt="Компания отдыхает на лужайке у дома" loading="lazy"></picture><div class="tx"><h3>Отдых с друзьями</h3><p class="fact">Дом, мангальная зона, при желании — баня с чаном как доп.</p><a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div></article>
+      <article class="oc rv"><picture><source type="image/webp" srcset="images/occ-wedding-768.webp 768w" sizes="330px"><img style="object-position:center 80%" src="images/occ-wedding.jpg" width="768" height="1024" alt="Свадебный стол с розовым оформлением в зале" loading="lazy"></picture><div class="tx"><h3>Свадьба</h3><p class="fact">Зона регистрации с пирсом и аркой, зал до 40, ночёвка в доме, второй день без лишних заморочек.</p><a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div></article>
+      <article class="oc rv d1"><picture><source type="image/webp" srcset="images/occ-jubilee-800.webp 800w, images/occ-jubilee-1440.webp 1440w" sizes="330px"><img src="images/occ-jubilee.jpg" width="1440" height="959" alt="Гости поднимают бокалы в шатре" loading="lazy"></picture><div class="tx"><h3>Юбилей</h3><p class="fact">Зал, дом и территория в одном месте. Банкетное меню — от 3&nbsp;800&nbsp;₽ с человека.</p><a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div></article>
+      <article class="oc rv d2"><picture><source type="image/webp" srcset="images/occ-corporate-800.webp 800w, images/occ-corporate-1440.webp 1440w" sizes="330px"><img src="images/occ-corporate.jpg" width="1440" height="959" alt="Ведущий с микрофоном и гости за столами в шатре" loading="lazy"></picture><div class="tx"><h3>Корпоратив</h3><p class="fact">Беседка до 20, банкетный зал до 40, шатёр до 80 — на любую компанию. Парковка до 30 машин.</p><a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div></article>
+      <article class="oc rv d3"><picture><source type="image/webp" srcset="images/occ-graduation-787.webp 787w" sizes="330px"><img src="images/occ-graduation.jpg" width="787" height="1024" alt="Гости у фотозоны на газоне" loading="lazy"></picture><div class="tx"><h3>Выпускной</h3><p class="fact">Только с ответственным взрослым.</p><a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div></article>
+      <article class="oc rv"><picture><source type="image/webp" srcset="images/occ-friends-800.webp 800w, images/occ-friends-1003.webp 1003w" sizes="330px"><img src="images/occ-friends.jpg" width="1003" height="1024" alt="Компания отдыхает на лужайке у дома" loading="lazy"></picture><div class="tx"><h3>Отдых с друзьями</h3><p class="fact">Дом, мангальная зона, при желании — баня с чаном как доп.</p><a class="src" href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener">фото владельца в 2ГИС ↗</a></div></article>
     </div>
   </div>
 </section>
@@ -1089,10 +1128,10 @@ footer .legal button:hover{color:var(--ivory)}
     </div>
     <p class="lead rv" style="margin:-12px 0 28px">Фото владельца в 2ГИС — нажмите на фото, чтобы открыть источник.</p>
     <div class="ggrid" id="ggrid">
-      <figure data-s="s"><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener" title="Открыть в 2ГИС"><picture><source type="image/webp" srcset="images/gal-hall-2022-800.webp 800w, images/gal-hall-2022-1024.webp 1024w" sizes="(max-width:700px) 50vw, 33vw"><img src="images/gal-hall-2022.jpg" width="1024" height="630" alt="Банкетный зал, накрытый к свадьбе" loading="lazy"></picture></a><figcaption>Банкетный зал · 2ГИС</figcaption></figure>
-      <figure data-s="s"><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener" title="Открыть в 2ГИС"><picture><source type="image/webp" srcset="images/gal-tent-2022-800.webp 800w, images/gal-tent-2022-1024.webp 1024w" sizes="(max-width:700px) 50vw, 33vw"><img src="images/gal-tent-2022.jpg" width="1024" height="684" alt="Гости за столами в шатре" loading="lazy"></picture></a><figcaption>Шатёр с гостями · 2ГИС</figcaption></figure>
-      <figure data-s="s"><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener" title="Открыть в 2ГИС"><picture><source type="image/webp" srcset="images/gal-fire-heart-800.webp 800w, images/gal-fire-heart-960.webp 960w" sizes="(max-width:700px) 50vw, 33vw"><img src="images/gal-fire-heart.jpg" width="960" height="1280" alt="Молодожёны у огненного сердца вечером" loading="lazy"></picture></a><figcaption>Огненное сердце · 2ГИС</figcaption></figure>
-      <figure data-s="s"><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/photos" target="_blank" rel="noopener" title="Открыть в 2ГИС"><picture><source type="image/webp" srcset="images/gal-sparklers-800.webp 800w, images/gal-sparklers-960.webp 960w" sizes="(max-width:700px) 50vw, 33vw"><img src="images/gal-sparklers.jpg" width="960" height="1280" alt="Живой коридор с бенгальскими огнями" loading="lazy"></picture></a><figcaption>Бенгальские огни · 2ГИС</figcaption></figure>
+      <figure data-s="s"><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener" title="Отзывы в 2ГИС"><picture><source type="image/webp" srcset="images/gal-hall-2022-800.webp 800w, images/gal-hall-2022-1024.webp 1024w" sizes="(max-width:700px) 50vw, 33vw"><img src="images/gal-hall-2022.jpg" width="1024" height="630" alt="Банкетный зал, накрытый к свадьбе" loading="lazy"></picture></a><figcaption>Банкетный зал · 2ГИС</figcaption></figure>
+      <figure data-s="s"><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener" title="Отзывы в 2ГИС"><picture><source type="image/webp" srcset="images/gal-tent-2022-800.webp 800w, images/gal-tent-2022-1024.webp 1024w" sizes="(max-width:700px) 50vw, 33vw"><img src="images/gal-tent-2022.jpg" width="1024" height="684" alt="Гости за столами в шатре" loading="lazy"></picture></a><figcaption>Шатёр с гостями · 2ГИС</figcaption></figure>
+      <figure data-s="s"><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener" title="Отзывы в 2ГИС"><picture><source type="image/webp" srcset="images/gal-fire-heart-800.webp 800w, images/gal-fire-heart-960.webp 960w" sizes="(max-width:700px) 50vw, 33vw"><img src="images/gal-fire-heart.jpg" width="960" height="1280" alt="Молодожёны у огненного сердца вечером" loading="lazy"></picture></a><figcaption>Огненное сердце · 2ГИС</figcaption></figure>
+      <figure data-s="s"><a href="https://2gis.ru/barnaul/firm/563479234569243/tab/reviews" target="_blank" rel="noopener" title="Отзывы в 2ГИС"><picture><source type="image/webp" srcset="images/gal-sparklers-800.webp 800w, images/gal-sparklers-960.webp 960w" sizes="(max-width:700px) 50vw, 33vw"><img src="images/gal-sparklers.jpg" width="960" height="1280" alt="Живой коридор с бенгальскими огнями" loading="lazy"></picture></a><figcaption>Бенгальские огни · 2ГИС</figcaption></figure>
       <figure data-s="w" hidden><p class="lead" style="padding:28px 8px">Зимние фотографии дома появятся здесь позже.</p></figure>
     </div>
   </div>
@@ -1143,7 +1182,7 @@ footer .legal button:hover{color:var(--ivory)}
         <a href="images/route-map.jpg" target="_blank" rel="noopener" title="Открыть карту проезда в полном размере">
           <picture><source type="image/webp" srcset="images/route-map-800.webp 800w, images/route-map-1290.webp 1290w" sizes="(max-width:700px) 100vw, 400px"><img src="images/route-map.jpg" width="1290" height="1739" alt="Карта проезда к «Вилле Венеция»: Барнаул, Пароходная, 49" loading="lazy"></picture>
         </a>
-        <figcaption>Карта проезда — нажмите, чтобы открыть полностью</figcaption>
+        <figcaption>Карта проезда — нажмите, чтобы увеличить</figcaption>
       </figure>
       <figure class="map-card">
         <a href="images/aerial.jpg" target="_blank" rel="noopener" title="Открыть фото территории в полном размере">
@@ -1283,6 +1322,22 @@ footer .legal button:hover{color:var(--ivory)}
   var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
   var store={get:function(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 
+  var hv=$('.hero-video');
+  if(hv){
+    hv.muted=true; hv.defaultMuted=true; hv.playsInline=true;
+    if(RM){
+      hv.removeAttribute('autoplay');
+      try{hv.pause()}catch(e){}
+    } else {
+      function heroVidOn(){hv.classList.add('is-on')}
+      hv.addEventListener('playing',heroVidOn);
+      hv.addEventListener('loadeddata',function(){if(!hv.paused)heroVidOn()});
+      var heroPlay=hv.play();
+      if(heroPlay&&heroPlay.catch)heroPlay.catch(function(){});
+      hv.addEventListener('error',function(){hv.classList.remove('is-on');hv.style.display='none'});
+    }
+  }
+
   var intro=$('#intro'), d0='.2s';
   if(!RM && !store.get('vv-intro')){
     intro.hidden=false; store.set('vv-intro','1'); d0='1.5s';
@@ -1411,5 +1466,15 @@ footer .legal button:hover{color:var(--ivory)}
   }
 })();
 </script>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Просмотр изображения"><div class="lb-bar"><span class="lb-hint">Нажмите на карту ещё раз — построим маршрут в 2ГИС от вас</span><span style="display:flex;gap:8px"><a id="lb-route" href="https://2gis.ru/barnaul/directions/points/%7C83.807005%2C53.302771%3B563479234569243" target="_blank" rel="noopener">Маршрут в 2ГИС</a><a id="lb-dl" href="#" download>Скачать</a><button type="button" id="lb-x" aria-label="Закрыть">✕ Закрыть</button></span></div><div class="lb-body" id="lb-body"><img id="lb-img" alt=""></div></div>
+<script>(function(){var lb=document.getElementById('lb'),b=document.getElementById('lb-body'),im=document.getElementById('lb-img'),dl=document.getElementById('lb-dl');
+function close(){lb.classList.remove('open');b.classList.remove('zoom');document.documentElement.style.overflow='';if(location.hash==='#lb')history.back()}
+document.querySelectorAll('.map-card a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();var src=a.getAttribute('href');im.src=src;im.alt=(a.querySelector('img')||{}).alt||'';dl.href=src;lb.classList.add('open');document.documentElement.style.overflow='hidden';history.pushState(null,'','#lb')})});
+im.addEventListener('click',function(){window.open('https://2gis.ru/barnaul/directions/points/%7C83.807005%2C53.302771%3B563479234569243','_blank','noopener')});
+document.getElementById('lb-x').addEventListener('click',close);
+lb.addEventListener('click',function(e){if(e.target===lb||e.target===b)close()});
+addEventListener('keydown',function(e){if(e.key==='Escape'&&lb.classList.contains('open'))close()});
+addEventListener('popstate',function(){if(lb.classList.contains('open')){lb.classList.remove('open');b.classList.remove('zoom');document.documentElement.style.overflow=''}});
+})()</script>
 </body>
 </html>
